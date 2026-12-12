@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cantiere 404 - Esperto</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,sans-serif;user-select:none}
+  body{margin:0;background:#090d16;color:#f8fafc;display:flex;justify-content:center;min-height:100vh;padding:15px}
+  .box{width:100%;max-width:420px;background:#1e293b;border:2px solid #f59e0b;border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+  h1,h2{margin:0 0 10px;color:#fbbf24;text-align:center}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .stats{display:flex;justify-content:space-between;background:#090d16;padding:10px;border-radius:10px;font-size:12px;margin-bottom:14px}
+  .msg{background:#334155;padding:12px;border-radius:10px;font-size:14px;line-height:1.4;margin-bottom:14px}
+  .grid{display:grid;gap:8px;margin-bottom:14px}
+  button{background:#d97706;color:#fff;border:none;padding:13px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+  button:active{transform:scale(.96)}
+  .btn-sm{padding:7px 10px;font-size:12px;border-radius:8px}
+  .btn-ok{background:#16a34a}.btn-err{background:#dc2626}.btn-sec{background:#475569}.btn-warn{background:#facc15;color:#090d16}
+  input{width:100%;padding:12px;border-radius:10px;border:2px solid #fbbf24;background:#090d16;color:#fff;font-size:16px;margin-bottom:14px;text-align:center}
+  .log{font-size:12px;color:#cbd5e1;max-height:105px;overflow-y:auto;background:#090d16;padding:8px;border-radius:8px}
+  .badge{border:2px dashed #fbbf24;padding:16px;border-radius:12px;text-align:center;background:#090d16}
+  .admin{background:#090d16;border:1px solid #fbbf24;border-radius:12px;padding:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="box" id="app"></div>
+<script>
+const PIN="777";
+const L=[
+  {t:"Piano 1: Fondamenta Pro",d:"5 interruttori (1-5): trova l'ordine esatto. Ogni errore dice quanti sono al posto giusto.",type:"seq",len:5,ans:[3,1,4,0,2]},
+  {t:"Piano 2: Carico Critico",d:"Arriva a 63 partendo da 5. Mosse: +9, -6, +4. Attento a non superare 85 o scendere sotto -5!",type:"math
