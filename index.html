@@ -5,97 +5,71 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Cantiere 404 Pro</title>
 <style>
-  *{box-sizing:border-box;font-family:system-ui,sans-serif;user-select:none}
-  body{margin:0;background:#090d16;color:#f8fafc;display:flex;justify-content:center;min-height:100vh;padding:15px}
-  .box{width:100%;max-width:420px;background:#1e293b;border:2px solid #f59e0b;border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#090d16;color:#f8fafc;padding:14px;display:flex;justify-content:center}
+  .card{width:100%;max-width:420px;background:#1e293b;border:2px solid #f59e0b;border-radius:14px;padding:18px}
   h1,h2{margin:0 0 10px;color:#fbbf24;text-align:center}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-  .stats{display:flex;justify-content:space-between;background:#090d16;padding:10px;border-radius:10px;font-size:12px;margin-bottom:14px}
-  .msg{background:#334155;padding:12px;border-radius:10px;font-size:14px;line-height:1.4;margin-bottom:14px}
-  .grid{display:grid;gap:8px;margin-bottom:14px}
-  button{background:#d97706;color:#fff;border:none;padding:13px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
-  button:active{transform:scale(.96)}
-  .btn-sm{padding:7px 10px;font-size:12px;border-radius:8px}
-  .btn-ok{background:#16a34a}.btn-err{background:#dc2626}.btn-sec{background:#475569}.btn-warn{background:#facc15;color:#090d16}
-  input{width:100%;padding:12px;border-radius:10px;border:2px solid #fbbf24;background:#090d16;color:#fff;font-size:16px;margin-bottom:14px;text-align:center}
-  .log{font-size:12px;color:#cbd5e1;max-height:105px;overflow-y:auto;background:#090d16;padding:8px;border-radius:8px}
-  .badge{border:2px dashed #fbbf24;padding:16px;border-radius:12px;text-align:center;background:#090d16}
-  .admin{background:#090d16;border:1px solid #fbbf24;border-radius:12px;padding:14px;margin-top:10px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+  .stats{display:flex;justify-content:space-between;background:#090d16;padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:12px}
+  .box{background:#334155;padding:12px;border-radius:8px;font-size:14px;line-height:1.4;margin-bottom:12px}
+  .grid{display:grid;gap:8px;margin-bottom:12px}
+  button{background:#d97706;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer}
+  .sm{padding:6px 10px;font-size:12px}
+  .ok{background:#16a34a}.err{background:#dc2626}.sec{background:#475569}.warn{background:#facc15;color:#090d16}
+  input{width:100%;padding:10px;border-radius:8px;border:2px solid #fbbf24;background:#090d16;color:#fff;font-size:15px;margin-bottom:12px;text-align:center}
+  .log{font-size:12px;color:#cbd5e1;max-height:100px;overflow-y:auto;background:#090d16;padding:8px;border-radius:8px}
+  .adm{margin-top:12px;padding:12px;background:#090d16;border:1px solid #facc15;border-radius:10px}
 </style>
 </head>
 <body>
-<div class="box" id="app"></div>
+<div class="card" id="app"></div>
 <script>
-var PIN="777";
-var L=[
-  {t:"Piano 1: Fondamenta Pro",d:"5 interruttori (1-5): trova l'ordine esatto. Ogni errore dice quanti sono al posto giusto.",type:"seq",len:5,ans:[3,1,4,0,2]},
-  {t:"Piano 2: Carico Critico",d:"Arriva a 63 partendo da 5. Mosse: +9, -6, +4. Limiti: da -10 a 88.",type:"math",target:63,start:5,ops:[9,-6,4]},
-  {t:"Piano 3: Cavi Alta Tensione",d:"Sequenza di 4 colori (G, B, V, R). Ogni errore indica quanti sono nella posizione giusta.",type:"code",len:4,chars:["G","B","V","R"],ans:["B","R","G","V"]},
-  {t:"Piano 4: Doppio Difetto",d:"Griglia 4x4: trova i 2 mattoni difettosi (1-16). I tentativi errati restano rossi.",type:"mine2",size:16,ans:[6,13]},
-  {t:"Piano 5: Cassaforte Blindata",d:"Codice a 3 cifre (100-999). Riceverai indizi su troppo alto o troppo basso.",type:"guess",ans:719},
-  {t:"Piano 6: Catena di Leve",d:"6 leve (1-6) nell'ordine esatto. Serve metodo e memoria degli errori!",type:"seq",len:6,ans:[2,5,0,4,1,3]},
-  {t:"Piano 7: Gru al Limite",d:"Raggiungi 125 partendo da 18. Mosse: +23, -11, +7. Limiti: -10 / 150.",type:"math",target:125,start:18,ops:[23,-11,7]},
-  {t:"Piano 8: Collaudo Esperto",d:"Sfida finale: indovina i 5 simboli (Q, S, T, C, R) nell'ordine esatto.",type:"code",len:5,chars:["Q","S","T","C","R"],ans:["S","Q","R","T","C"]}
-];
-var S={name:"",lvl:0,err:0,cur:[],found:[],val:0,logs:[],admin:false,askPin:false};
-try{var raw=localStorage.getItem("c404_pro_ok");if(raw){var p=JSON.parse(raw);if(p)S=p;}}catch(e){}
-function save(){try{localStorage.setItem("c404_pro_ok",JSON.stringify(S));}catch(e){}}
-var app=document.getElementById("app");
-function openCreator(){if(S.admin){S.admin=false;S.askPin=false;save();render();return;}S.askPin=!S.askPin;render();}
-function checkPin(){var el=document.getElementById("pinInp");if(el&&el.value.trim()===PIN){S.admin=true;S.askPin=false;save();render();}else{alert("Codice PIN errato!");}}
-function fail(txt){S.err++;S.logs.unshift("#"+S.err+": "+txt);if(S.logs.length>15)S.logs.pop();save();render();}
-function win(){S.lvl++;S.cur=[];S.found=[];S.val=(L[S.lvl]&&L[S.lvl].start)?L[S.lvl].start:0;S.logs=[];save();render();}
-function start(){var inp=document.getElementById("nm");var v=inp?inp.value.trim():"";if(v){S.name=v;save();render();}}
-function resetAll(){try{localStorage.removeItem("c404_pro_ok");}catch(e){}S={name:"",lvl:0,err:0,cur:[],found:[],val:0,logs:[],admin:false,askPin:false};render();}
-function resetVal(){var lv=L[S.lvl];S.val=lv.start||0;fail("Azzerato");}
-function actSeq(i){
-  var lv=L[S.lvl];if(S.cur.indexOf(i)!==-1)return;S.cur.push(i);
-  if(S.cur.length===lv.len){var ok=0;for(var k=0;k<lv.len;k++)if(S.cur[k]===lv.ans[k])ok++;if(ok===lv.len)return win();S.cur=[];fail("Errata ("+ok+"/"+lv.len+" al posto giusto).");}else render();
-}
-function actMath(o){
-  var lv=L[S.lvl];S.val+=o;if(S.val===lv.target)return win();
-  var hi=lv.target+25,lo=-10;
-  if(S.val>hi||S.val<lo){S.val=lv.start||0;fail("Fuori limite! Riparti da "+S.val+".");}else{S.err++;save();render();}
-}
-function actCode(c){
-  var lv=L[S.lvl];S.cur.push(c);
-  if(S.cur.length===lv.len){var ok=0;for(var k=0;k<lv.len;k++)if(S.cur[k]===lv.ans[k])ok++;if(ok===lv.len)return win();var tr=S.cur.join(" ");S.cur=[];fail("["+tr+"] errato: "+ok+"/"+lv.len+" esatti.");}else render();
-}
-function actMine2(i){
-  var lv=L[S.lvl];
-  if(lv.ans.indexOf(i)!==-1){
-    if(S.found.indexOf(i)===-1){S.found.push(i);save();}
-    if(S.found.length===lv.ans.length)return win();
-    fail("Trovato 1 difetto (#"+(i+1)+")! Ne manca ancora 1.");
-  }else{if(S.cur.indexOf(i)===-1)S.cur.push(i);fail("Mattone #"+(i+1)+" integro.");}
-}
-function actGuess(){
-  var lv=L[S.lvl];var el=document.getElementById("gs");var v=el?parseInt(el.value,10):NaN;
-  if(isNaN(v))return;if(v===lv.ans)return win();fail(v<lv.ans?(v+" troppo BASSO"):(v+" troppo ALTO"));
-}
-function creatorBox(){
-  if(S.askPin)return '<div class="admin"><h2>PIN CREATORE (ESPERTO)</h2><input type="password" id="pinInp" placeholder="Codice PIN..."><button class="btn-warn" style="width:100%" onclick="checkPin()">SBLOCCA</button></div>';
-  if(!S.admin)return "";
-  var p=Math.min(S.lvl+1,L.length)+"/"+L.length;
-  return '<div class="admin"><h2>ZONA CREATORE</h2><p style="font-size:12px;margin:6px 0">Giocatore: <b>'+(S.name||"Nessuno")+'</b> - Piano: <b>'+p+'</b> - Errori: <b>'+S.err+'</b></p><div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button class="btn-warn btn-sm" onclick="if(S.lvl<L.length)win()">+1 Piano</button><button class="btn-ok btn-sm" onclick="S.lvl=L.length;save();render()">Vai a Fine</button></div><div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:0"><button class="btn-err btn-sm" onclick="resetAll()">Reset Totale</button><button class="btn-sec btn-sm" onclick="S.admin=false;save();render()">Blocca</button></div></div>';
-}
-function render(){
-  var hdr='<div class="top"><span style="font-size:11px;color:#fbbf24">MODALITA ESPERTO</span><button class="btn-sec btn-sm" onclick="openCreator()">'+(S.admin?'Sbloccato':'Creatore')+'</button></div>';
-  var adm=creatorBox();
-  if(!S.name){app.innerHTML='<div>'+hdr+'<h1>CANTIERE 404 PRO</h1><div class="msg">Edizione difficile: piu piani, piu combinazioni. Ogni errore e un indizio prezioso!</div><input id="nm" placeholder="Scrivi il tuo nome..."><button style="width:100%" onclick="start()">INIZIA SFIDA</button>'+adm+'</div>';return;}
-  if(S.lvl>=L.length){app.innerHTML='<div>'+hdr+'<div class="badge"><h2>ESPERTO COMPLETATO!</h2><p>Costruttore: <b>'+S.name+'</b></p><p>Errori trasformati in soluzioni: <b style="color:#fbbf24;font-size:22px">'+S.err+'</b></p><div class="msg" style="border:1px solid #fbbf24"><i>"Non sono sbagliato, sono in costruzione."</i></div><button class="btn-sec" style="width:100%" onclick="resetAll()">Ricomincia</button></div>'+adm+'</div>';return;}
-  var lv=L[S.lvl];
-  if(lv.type==="math"&&S.val===0&&S.logs.length===0&&lv.start)S.val=lv.start;
-  var ui="";
-  if(lv.type==="seq"){ui='<div class="grid" style="grid-template-columns:repeat(3,1fr)">';for(var i=0;i<lv.len;i++){var cls=S.cur.indexOf(i)!==-1?' class="btn-ok"':'';ui+='<button'+cls+' onclick="actSeq('+i+')">'+(i+1)+'</button>';}ui+='</div>';}
-  if(lv.type==="math"){ui='<h2 style="font-size:28px;color:#fbbf24">'+S.val+' / '+lv.target+'</h2><div class="grid" style="grid-template-columns:repeat('+lv.ops.length+',1fr)">';for(var i=0;i<lv.ops.length;i++){var o=lv.ops[i];ui+='<button onclick="actMath('+o+')">'+(o>0?'+'+o:o)+'</button>';}ui+='</div><button class="btn-sec" style="width:100%;margin-bottom:10px" onclick="resetVal()">Azzera</button>';}
-  if(lv.type==="code"){var slots=S.cur.join("");for(var k=S.cur.length;k<lv.len;k++)slots+="_";ui='<div style="text-align:center;font-size:22px;letter-spacing:6px;margin-bottom:10px">'+slots+'</div><div class="grid" style="grid-template-columns:repeat('+lv.chars.length+',1fr)">';for(var i=0;i<lv.chars.length;i++){ui+='<button onclick="actCode(\''+lv.chars[i]+'\')">'+lv.chars[i]+'</button>';}ui+='</div>';}
-  if(lv.type==="mine2"){ui='<div class="grid" style="grid-template-columns:repeat(4,1fr)">';for(var i=0;i<lv.size;i++){var cls="";if(S.found.indexOf(i)!==-1)cls=' class="btn-ok"';else if(S.cur.indexOf(i)!==-1)cls=' class="btn-err"';ui+='<button'+cls+' onclick="actMine2('+i+')">'+(i+1)+'</button>';}ui+='</div>';}
-  if(lv.type==="guess"){ui='<input type="number" id="gs" placeholder="100 - 999"><button style="width:100%;margin-bottom:10px" onclick="actGuess()">VERIFICA CODICE</button>';}
-  var logTxt=S.logs.length?S.logs.join("<br>"):"Nessun errore ancora: fai la tua prima mossa!";
-  app.innerHTML='<div>'+hdr+'<div class="stats"><span>'+S.name+'</span><span>Piano '+(S.lvl+1)+'/'+L.length+'</span><span>Errori: <b>'+S.err+'</b></span></div><h2>'+lv.t+'</h2><div class="msg">'+lv.d+'</div>'+ui+'<div class="log">'+logTxt+'</div>'+adm+'</div>';
-}
-render();
-</script>
-</body>
-</html>
+(function(){
+  var PIN = "777";
+  var LEVELS = [
+    {t:"Piano 1: 5 Interruttori",d:"Trova l'ordine giusto dei 5 pulsanti (1-5). Ogni errore dice quanti sono al posto giusto.",type:"seq",len:5,ans:[3,1,4,0,2]},
+    {t:"Piano 2: Carico 63",d:"Parti da 5 e arriva a 63 usando +9, -6, +4. Limiti: da -10 a 88.",type:"math",start:5,target:63,ops:[9,-6,4]},
+    {t:"Piano 3: 4 Colori",d:"Indovina la sequenza di 4 lettere (G, B, V, R).",type:"code",len:4,chars:["G","B","V","R"],ans:["B","R","G","V"]},
+    {t:"Piano 4: 2 Mattoni",d:"Griglia 4x4: trova i 2 numeri difettosi (1-16).",type:"mine2",size:16,ans:[6,13]},
+    {t:"Piano 5: Codice 3 Cifre",d:"Inserisci un numero da 100 a 999.",type:"guess",ans:719},
+    {t:"Piano 6: 6 Leve",d:"Trova l'ordine esatto delle 6 leve (1-6).",type:"seq",len:6,ans:[2,5,0,4,1,3]},
+    {t:"Piano 7: Quota 125",d:"Parti da 18 e arriva a 125 usando +23, -11, +7. Limiti: -10 / 150.",type:"math",start:18,target:125,ops:[23,-11,7]},
+    {t:"Piano 8: Finale 5 Lettere",d:"Indovina la sequenza finale di 5 lettere (Q, S, T, C, R).",type:"code",len:5,chars:["Q","S","T","C","R"],ans:["S","Q","R","T","C"]}
+  ];
+  var S = {name:"",lvl:0,err:0,cur:[],found:[],val:null,logs:[],admin:false,pinOpen:false};
+  function save(){try{window.name = JSON.stringify(S);}catch(e){}}
+  function load(){try{if(window.name){var d=JSON.parse(window.name);if(d&&typeof d.lvl==="number")S=d;}}catch(e){}}
+  load();
+  if(S.val===null||S.val===undefined){S.val=(LEVELS[S.lvl]&&LEVELS[S.lvl].start!==undefined)?LEVELS[S.lvl].start:0;}
+
+  function addLog(t){S.err++;S.logs.unshift("#"+S.err+": "+t);if(S.logs.length>15)S.logs.pop();save();render();}
+  function nextLvl(){S.lvl++;S.cur=[];S.found=[];S.logs=[];S.val=(LEVELS[S.lvl]&&LEVELS[S.lvl].start!==undefined)?LEVELS[S.lvl].start:0;save();render();}
+
+  window.gStart = function(){var i=document.getElementById("nm");var v=i?i.value.trim():"";if(v){S.name=v;save();render();}};
+  window.gReset = function(){S={name:"",lvl:0,err:0,cur:[],found:[],val:LEVELS[0].start,logs:[],admin:false,pinOpen:false};save();render();};
+  window.gPinBtn = function(){if(S.admin){S.admin=false;S.pinOpen=false;save();render();}else{S.pinOpen=!S.pinOpen;render();}};
+  window.gPinCheck = function(){var i=document.getElementById("pin");if(i&&i.value.trim()===PIN){S.admin=true;S.pinOpen=false;save();render();}else{alert("PIN errato");}};
+  window.gNextAdmin = function(){if(S.lvl<LEVELS.length)nextLvl();};
+  window.gEndAdmin = function(){S.lvl=LEVELS.length;save();render();};
+
+  window.gSeq = function(idx){
+    var lv=LEVELS[S.lvl];
+    if(S.cur.indexOf(idx)!==-1)return;
+    S.cur.push(idx);
+    if(S.cur.length===lv.len){
+      var ok=0;for(var k=0;k<lv.len;k++)if(S.cur[k]===lv.ans[k])ok++;
+      if(ok===lv.len)return nextLvl();
+      S.cur=[];addLog("Sequenza errata ("+ok+"/"+lv.len+" giusti)");
+    }else render();
+  };
+  window.gMath = function(op){
+    var lv=LEVELS[S.lvl];S.val+=op;
+    if(S.val===lv.target)return nextLvl();
+    if(S.val>lv.target+25||S.val<-10){S.val=lv.start;addLog("Fuori limite! Riparti da "+S.val);}
+    else{S.err++;save();render();}
+  };
+  window.gZero = function(){var lv=LEVELS[S.lvl];S.val=lv.start;addLog("Azzerato");};
+  window.gCode = function(ch){
+    var lv=LEVELS[S.lvl];S.cur.push(ch);
+    if(S.cur.length===lv.len){
+      var ok=0;for(var
