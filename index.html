@@ -5,18 +5,19 @@ button{width:100%;padding:12px;margin:6px 0;border:0;border-radius:8px;font-size
 input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #f59e0b;background:#090d16;color:#fff;box-sizing:border-box}
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sec{background:#475569}.ok{background:#16a34a}.log{background:#090d16;padding:8px;border-radius:8px;font-size:12px;margin-top:10px}</style></head>
 <body><div class="b" id="app"></div><script>
-const PIN="777",L=[{q:"Piano 1: Premi 3 poi 1 poi 2",a:[2,0,1],n:3},{q:"Piano 2: Codice segreto 382",g:382},{q:"Piano 3: Premi 4, 2, 1, 3",a:[3,1,0,2],n:4},{q:"Piano 4: Codice finale 719",g:719}];
+const PIN="777",L=[{q:"Piano 1: Trova l'ordine giusto dei 3 pulsanti.",a:[2,0,1],n:3},{q:"Piano 2: Indovina il codice (100-500).",g:382},{q:"Piano 3: Trova l'ordine dei 4 pulsanti.",a:[3,1,0,2],n:4},{q:"Piano 4: Codice finale (500-999).",g:719},{q:"Piano 5: Sequenza di 5 pulsanti.",a:[4,1,3,0,2],n:5}];
 let S={name:"",i:0,err:0,cur:[],log:[],adm:false,ask:false},app=document.getElementById("app");
 const fail=m=>{S.err++;S.log.unshift("#"+S.err+": "+m);S.log=S.log.slice(0,8);draw()};
 const win=()=>{S.i++;S.cur=[];S.log=[];draw()};
+function chkSeq(lv){let ok=0;for(let j=0;j<lv.n;j++)if(S.cur[j]===lv.a[j])ok++;if(ok===lv.n)win();else{S.cur=[];fail(ok+"/"+lv.n+" al posto giusto")}}
 function draw(){
   let h=`<button class="sec" onclick="S.adm?S.adm=0:S.ask=!S.ask;draw()">${S.adm?"Sbloccato":"Creatore"}</button>`;
   if(S.ask&&!S.adm)h+=`<input id="p" type="password" placeholder="PIN"><button onclick="if(p.value==='${PIN}'){S.adm=1;S.ask=0}else alert('PIN errato');draw()">Sblocca</button>`;
   if(S.adm)h+=`<div class="log">Nome: ${S.name||"-"} | Piano: ${Math.min(S.i+1,L.length)}/${L.length} | Errori: ${S.err}<button class="sec" onclick="if(S.i<L.length)win()">+1 Piano</button><button onclick="S={name:'',i:0,err:0,cur:[],log:[],adm:0,ask:0};draw()">Reset</button></div>`;
-  if(!S.name)return app.innerHTML=h+`<h2>CANTIERE 404</h2><p>Ogni errore aiuta a costruire.</p><input id="n" placeholder="Tuo nome"><button onclick="if(n.value.trim()){S.name=n.value.trim();draw()}">Inizia</button>`;
+  if(!S.name)return app.innerHTML=h+`<h2>CANTIERE 404</h2><p>Ogni errore ti aiuta a costruire.</p><input id="n" placeholder="Tuo nome"><button onclick="if(n.value.trim()){S.name=n.value.trim();draw()}">Inizia</button>`;
   if(S.i>=L.length)return app.innerHTML=h+`<h2>COMPLETATO!</h2><p>${S.name} · Errori: ${S.err}</p><p>"Non sono sbagliato, sono in costruzione."</p><button class="sec" onclick="S.i=0;S.err=0;draw()">Rifai</button>`;
   let lv=L[S.i],mid="";
-  if(lv.a){mid=`<div class="g">`;for(let k=0;k<lv.n;k++)mid+=`<button class="${S.cur.includes(k)?'ok':''}" onclick="S.cur.push(${k});if(S.cur.length==${lv.n}){if(JSON.stringify(S.cur)=='${JSON.stringify(lv.a)}')win();else{S.cur=[];fail('Sequenza errata')}}else draw()">${k+1}</button>`;mid+=`</div>`}
+  if(lv.a){mid=`<div class="g">`;for(let k=0;k<lv.n;k++)mid+=`<button class="${S.cur.includes(k)?'ok':''}" onclick="if(!S.cur.includes(${k})){S.cur.push(${k});if(S.cur.length==${lv.n})chkSeq(L[S.i]);else draw()}">${k+1}</button>`;mid+=`</div>`}
   else mid=`<input id="v" type="number" placeholder="Numero"><button onclick="let x=+v.value;if(x==${lv.g})win();else fail(x<${lv.g}?'Troppo basso':'Troppo alto')">Verifica</button>`;
   app.innerHTML=h+`<h3>${S.name} · Errori: ${S.err}</h3><p>${lv.q}</p>${mid}<div class="log">${S.log.join("<br>")||"Fai il primo tentativo"}</div>`;
 }draw();
