@@ -1,24 +1,34 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cantiere 404</title><style>body{margin:0;background:#090d16;color:#fff;font-family:sans-serif;padding:15px}
-.b{max-width:420px;margin:auto;background:#1e293b;border:2px solid #f59e0b;border-radius:14px;padding:16px}
-button{width:100%;padding:12px;margin:6px 0;border:0;border-radius:8px;font-size:15px;font-weight:700;background:#d97706;color:#fff}
-input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #f59e0b;background:#090d16;color:#fff;box-sizing:border-box}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sec{background:#475569}.ok{background:#16a34a}.log{background:#090d16;padding:8px;border-radius:8px;font-size:12px;margin-top:10px}</style></head>
+<title>Cantiere 404 Estremo</title><style>body{margin:0;background:#090d16;color:#fff;font-family:sans-serif;padding:15px}
+.b{max-width:420px;margin:auto;background:#1e293b;border:2px solid #ef4444;border-radius:14px;padding:16px}
+button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:8px;font-size:15px;font-weight:700;background:#dc2626;color:#fff}
+input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ef4444;background:#090d16;color:#fff;box-sizing:border-box;text-align:center}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sec{background:#475569}.ok{background:#16a34a}.log{background:#090d16;padding:8px;border-radius:8px;font-size:12px;margin-top:10px;max-height:110px;overflow-y:auto}</style></head>
 <body><div class="b" id="app"></div><script>
-const PIN="777",L=[{q:"Piano 1: Trova l'ordine giusto dei 3 pulsanti.",a:[2,0,1],n:3},{q:"Piano 2: Indovina il codice (100-500).",g:382},{q:"Piano 3: Trova l'ordine dei 4 pulsanti.",a:[3,1,0,2],n:4},{q:"Piano 4: Codice finale (500-999).",g:719},{q:"Piano 5: Sequenza di 5 pulsanti.",a:[4,1,3,0,2],n:5}];
-let S={name:"",i:0,err:0,cur:[],log:[],adm:false,ask:false},app=document.getElementById("app");
-const fail=m=>{S.err++;S.log.unshift("#"+S.err+": "+m);S.log=S.log.slice(0,8);draw()};
-const win=()=>{S.i++;S.cur=[];S.log=[];draw()};
-function chkSeq(lv){let ok=0;for(let j=0;j<lv.n;j++)if(S.cur[j]===lv.a[j])ok++;if(ok===lv.n)win();else{S.cur=[];fail(ok+"/"+lv.n+" al posto giusto")}}
+const PIN="999",L=[
+  {q:"Piano 1: Ordine esatto di 5 interruttori.",a:[3,0,4,1,2],n:5},
+  {q:"Piano 2: Codice a 4 lettere (A,B,C,D) - ripetizioni ammesse.",c:["A","B","C","D"],a:["C","A","D","B"],n:4},
+  {q:"Piano 3: Raggiungi quota 89 partendo da 7 (max 115).",m:7,t:89,o:[17,-9,6]},
+  {q:"Piano 4: Codice segreto a 4 cifre (1000-5000).",g:3742},
+  {q:"Piano 5: Ordine esatto di 6 leve.",a:[4,1,5,0,2,3],n:6},
+  {q:"Piano 6: Codice a 5 simboli (X,Y,Z) - ripetizioni ammesse.",c:["X","Y","Z"],a:["Z","X","Y","Z","X"],n:5},
+  {q:"Piano 7: Collaudo Finale (5000-9999).",g:8419}
+];
+let S={name:"",i:0,err:0,cur:[],val:7,log:[],adm:0,ask:0,msg:""},app=document.getElementById("app");
+const fail=m=>{S.err++;S.log.unshift("#"+S.err+": "+m);S.log=S.log.slice(0,10);draw()};
+const win=()=>{S.i++;S.cur=[];S.log=[];S.val=L[S.i]?.m||0;draw()};
+function chk(lv){let ok=0;for(let j=0;j<lv.n;j++)if(S.cur[j]===lv.a[j])ok++;if(ok===lv.n)win();else{let t=S.cur.map(x=>lv.c?x:x+1).join("");S.cur=[];fail("["+t+"] -> "+ok+"/"+lv.n+" giusti")}}
 function draw(){
-  let h=`<button class="sec" onclick="S.adm?S.adm=0:S.ask=!S.ask;draw()">${S.adm?"Sbloccato":"Creatore"}</button>`;
-  if(S.ask&&!S.adm)h+=`<input id="p" type="password" placeholder="PIN"><button onclick="if(p.value==='${PIN}'){S.adm=1;S.ask=0}else alert('PIN errato');draw()">Sblocca</button>`;
-  if(S.adm)h+=`<div class="log">Nome: ${S.name||"-"} | Piano: ${Math.min(S.i+1,L.length)}/${L.length} | Errori: ${S.err}<button class="sec" onclick="if(S.i<L.length)win()">+1 Piano</button><button onclick="S={name:'',i:0,err:0,cur:[],log:[],adm:0,ask:0};draw()">Reset</button></div>`;
-  if(!S.name)return app.innerHTML=h+`<h2>CANTIERE 404</h2><p>Ogni errore ti aiuta a costruire.</p><input id="n" placeholder="Tuo nome"><button onclick="if(n.value.trim()){S.name=n.value.trim();draw()}">Inizia</button>`;
-  if(S.i>=L.length)return app.innerHTML=h+`<h2>COMPLETATO!</h2><p>${S.name} · Errori: ${S.err}</p><p>"Non sono sbagliato, sono in costruzione."</p><button class="sec" onclick="S.i=0;S.err=0;draw()">Rifai</button>`;
+  let h=`<button class="sec" onclick="S.adm?S.adm=0:S.ask=!S.ask;S.msg='';draw()">${S.adm?"Sbloccato":"Creatore"}</button>`;
+  if(S.ask&&!S.adm)h+=`<input id="p" type="password" placeholder="PIN"><button onclick="if(p.value==='${PIN}'){S.adm=1;S.ask=0;S.msg=''}else S.msg='PIN errato';draw()">Sblocca</button>${S.msg?`<div style="color:#f87171;font-size:12px">${S.msg}</div>`:""}`;
+  if(S.adm)h+=`<div class="log">Giocatore: ${S.name||"-"} | Piano: ${Math.min(S.i+1,L.length)}/${L.length} | Errori: ${S.err}<button class="sec" onclick="if(S.i<L.length)win()">+1 Piano</button><button onclick="S={name:'',i:0,err:0,cur:[],val:7,log:[],adm:0,ask:0,msg:''};draw()">Reset</button></div>`;
+  if(!S.name)return app.innerHTML=h+`<h2>CANTIERE 404 ESTREMO</h2><p>7 piani ad altissima difficoltà. Usa la logica sugli errori!</p><input id="n" placeholder="Tuo nome"><button onclick="if(n.value.trim()){S.name=n.value.trim();draw()}">Inizia</button>`;
+  if(S.i>=L.length)return app.innerHTML=h+`<h2>LEGGENDA DEL CANTIERE!</h2><p>${S.name} · Errori utili: ${S.err}</p><p><i>"Non sono sbagliato, sono in costruzione."</i></p><button class="sec" onclick="S.i=0;S.err=0;draw()">Rifai</button>`;
   let lv=L[S.i],mid="";
-  if(lv.a){mid=`<div class="g">`;for(let k=0;k<lv.n;k++)mid+=`<button class="${S.cur.includes(k)?'ok':''}" onclick="if(!S.cur.includes(${k})){S.cur.push(${k});if(S.cur.length==${lv.n})chkSeq(L[S.i]);else draw()}">${k+1}</button>`;mid+=`</div>`}
-  else mid=`<input id="v" type="number" placeholder="Numero"><button onclick="let x=+v.value;if(x==${lv.g})win();else fail(x<${lv.g}?'Troppo basso':'Troppo alto')">Verifica</button>`;
-  app.innerHTML=h+`<h3>${S.name} · Errori: ${S.err}</h3><p>${lv.q}</p>${mid}<div class="log">${S.log.join("<br>")||"Fai il primo tentativo"}</div>`;
+  if(lv.a&&!lv.c){mid=`<div class="g">`;for(let k=0;k<lv.n;k++)mid+=`<button class="${S.cur.includes(k)?'ok':''}" onclick="if(!S.cur.includes(${k})){S.cur.push(${k});if(S.cur.length==${lv.n})chk(L[S.i]);else draw()}">${k+1}</button>`;mid+=`</div>`}
+  else if(lv.c){mid=`<div style="text-align:center;font-size:20px;letter-spacing:6px;margin:8px 0">${S.cur.join("")+"_".repeat(lv.n-S.cur.length)}</div><div class="g">`;lv.c.forEach(x=>mid+=`<button onclick="S.cur.push('${x}');if(S.cur.length==${lv.n})chk(L[S.i]);else draw()">${x}</button>`);mid+=`</div>`}
+  else if(lv.m!==undefined){mid=`<h2 style="text-align:center;color:#facc15">${S.val} / ${lv.t}</h2><div class="g">`;lv.o.forEach(x=>mid+=`<button onclick="S.val+=${x};if(S.val==${lv.t})win();else if(S.val>115||S.val<-5){S.val=${lv.m};fail('Sovraccarico! Riparti da ${lv.m}')}else{S.err++;draw()}">${x>0?'+'+x:x}</button>`);mid+=`</div>`}
+  else mid=`<input id="v" type="number" placeholder="Numero"><button onclick="let x=+v.value;if(x==${lv.g})win();else fail(x<${lv.g}?x+' troppo basso':x+' troppo alto')">Verifica</button>`;
+  app.innerHTML=h+`<h3>${S.name} · Piano ${S.i+1}/${L.length} · Errori: ${S.err}</h3><p>${lv.q}</p>${mid}<div class="log">${S.log.join("<br>")||"Fai il primo tentativo"}</div>`;
 }draw();
 </script></body></html>
